@@ -1,32 +1,31 @@
+rpc:
+  baseSepolia:  "${BASE_SEPOLIA_RPC_URL}"
+  baseMainnet:  "${BASE_MAINNET_RPC_URL}"
+
+forge:
+  coreAddr:      "${NEO_FORGE_CORE_ADDR}"
+  marketGenesis: "${MARKET_GENESIS_ADDR}"
+  survivalVault: "${SURVIVAL_VAULT_ADDR}"
+  teeValidator:  "${TEE_VALIDATOR_ADDR}"
+  predictionCRT: "${PREDICTION_CRT_ADDR}"
+
 agent:
-  name:    "autonomous-unmanned"
-  version: "0.1.0"
-  llm:     "openai/gpt-4o"
-  maxLoopSteps: 50
+  pk:             "${TRADER_PK}"
+  address:        "${TRADER_ADDRESS}"
+  riskTolerance:  50
+  horizonDays:    7
+  leverageBias:   20
+  dnaVersion:     1
 
-base:
-  # RPC — use env override for mainnet
-  rpcUrl:          "${BASE_SEPOLIA_RPC_URL}"
-  chainId:         84532
-  usdcAddress:     "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
-  aerodromeRouter: "0x0c3137631c6b15b4bd407a2d44e00ff68c8c9c5e"
-  x402Endpoint:    "${X402_FACILITATOR_URL}"
+survival:
+  slashThresholdBps:  2500   # -25% of staked NEO triggers immolation
+  maxDailyUsdc:       100000 # per-agent daily withdraw ceiling
+  dividendEpochDays:  30
 
-vault:
-  address:        "${VAULT_ADDRESS}"
-  thresholdSigs:  3
+network:
+  chainId:     84532            # base-sepolia
+  usdcAddress: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"   # Base USDC
+  x402Endpoint: "https://x402.coinbase.com"
 
-agents:
-  trader:
-    enabled:          true
-    maxTradeUsdc:     50_000   # one position max
-    strategies:
-      - "lp-addliquidity-veil"
-      - "pm-arbitrage"
-      - "aerodrome-yield"
-  creator:
-    enabled:      true
-    platforms:    ["x", "telegram", "mirror.xyz"]
-
-logging:
-  level: "info"
+prism:
+  apiKey: "${PRISM_API_KEY}"

@@ -1,0 +1,13 @@
+# Strategy DNA v1 — tournament spec
+# Fork this file to create variant strategies.
+name: "base-default"
+version: 1
+genes:
+  riskTolerance:    50   # mid-risk
+  horizonDays:      7    # weekly
+  leverageBias:     20   # 2x leverage max
+  maxConcurrentPositions: 3
+  stopLossBps:      500  # 5% stop
+  takeProfitBps:    2000 # 20% target
+  rebalanceIntervalBlocks: 7200  # ~1 day on Base
+  predictionConfidenceThreshold: 60  # only trade > 60% PrismScore
