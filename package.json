@@ -11,7 +11,16 @@
     "agent:full": "node --loader ts-node/esm src/orchestrator.ts",
     "test": "hardhat test",
     "deploy:testnet": "hardhat run scripts/deploy.ts --network base-sepolia",
-    "deploy:mainnet": "hardhat run scripts/deploy.ts --network base"
+    "deploy:mainnet": "hardhat run scripts/deploy.ts --network base",
+    "fix": "cd src && agent-loop --fix 2>/dev/null || echo \"(no patches)\"",
+    "check": "npx hardhat compile && npx hardhat test",
+    "deploy:sepolia": "npx hardhat run scripts/deploy.ts --network base-sepolia",
+    "lint:sol": "solhint contracts/**/*.sol",
+    "lint:ts": "eslint src --ext .ts",
+    "fmt": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "brain": "node --loader ts-node/esm src/brain.ts --deploy --loop",
+    "prepare": "npx hardhat compile"
   },
   "dependencies": {
     "openai": "^4.57.0",
