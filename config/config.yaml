@@ -1,0 +1,32 @@
+agent:
+  name:    "autonomous-unmanned"
+  version: "0.1.0"
+  llm:     "openai/gpt-4o"
+  maxLoopSteps: 50
+
+base:
+  # RPC — use env override for mainnet
+  rpcUrl:          "${BASE_SEPOLIA_RPC_URL}"
+  chainId:         84532
+  usdcAddress:     "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+  aerodromeRouter: "0x0c3137631c6b15b4bd407a2d44e00ff68c8c9c5e"
+  x402Endpoint:    "${X402_FACILITATOR_URL}"
+
+vault:
+  address:        "${VAULT_ADDRESS}"
+  thresholdSigs:  3
+
+agents:
+  trader:
+    enabled:          true
+    maxTradeUsdc:     50_000   # one position max
+    strategies:
+      - "lp-addliquidity-veil"
+      - "pm-arbitrage"
+      - "aerodrome-yield"
+  creator:
+    enabled:      true
+    platforms:    ["x", "telegram", "mirror.xyz"]
+
+logging:
+  level: "info"
