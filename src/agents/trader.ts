@@ -1,19 +1,18 @@
 import { ethers, Contract, Wallet } from "ethers";
-import { config } from "./config";
 import Logger from "../utils/logger";
 import { estimateArb, simulateMEV } from "../services/mev";
 
-/** Trader Agent: executes on-chain strategies on Base */
+/** Trader Agent: executes on-chain strategies on Base via Vault (3/5 msig) */
 export default class TraderAgent {
   private wallet: Wallet;
   private vault:  Contract;
   private pm:     Contract;
 
   constructor(
-    vaultAddr: string,
-    pmAddr:    string,
+    vaultAddr:  string,
+    pmAddr:     string,
     privateKey: string,
-    rpcUrl:    string
+    rpcUrl:     string
   ) {
     const provider = new ethers.JsonRpcProvider(rpcUrl);
     this.wallet    = new Wallet(privateKey, provider);
@@ -21,32 +20,29 @@ export default class TraderAgent {
     this.pm        = new Contract(pmAddr,   [], this.wallet);
   }
 
-  /** Portfolio snapshot */
   async portfolio(): Promise<{ usdc: bigint; positions: Record<string, bigint> }> {
-    const usdc = await this.vault.totalUSDC();
+    const usdc = (await this.vault.totalUSDC()) as bigint;
     return { usdc, positions: {} };
   }
 
-  /** Main trade loop */
   async runOnce(): Promise<void> {
     Logger.info("[Trader] Starting cycle ...");
-
     const { usdc } = await this.portfolio();
-    Logger.info("[Trader] Vault balance: " + ethers.formatUnits(usdc, 6) + " USDC");
+    Logger.info("[Trader] Vault: " + ethers.formatUnits(usdc, 6) + " USDC");
 
     if (usdc < 1_000n * 10n ** 6n) {
-      Logger.warn("[Trader] Balance below 1000 USDC, skipping cycle");
+      Logger.warn("[Trader] Below 1000 USDC threshold, skipping");
       return;
     }
 
     const opportunities = await this.findOpportunities(usdc);
     if (opportunities.length === 0) {
-      Logger.info("[Trader] No opportunities found this cycle");
+      Logger.info("[Trader] No opportunities this cycle");
       return;
     }
 
     const best = opportunities[0];
-    Logger.info(`[Trader] Executing: ${best.strategy} | expected: ${best.expectedReturn}`);
+    Logger.info("[Trader] Executing: " + best.strategy + " | +" + best.expectedReturn);
 
     const tx = await (this.vault as any).executePayment(
       best.targetAddress,
@@ -54,14 +50,13 @@ export default class TraderAgent {
       ethers.keccak256(ethers.toUtf8Bytes(best.actionId))
     );
     await tx.wait();
-    Logger.info(`[Trader] Trade settled: ${tx.hash}`);
+    Logger.info("[Trader] TX settled: " + tx.hash);
   }
 
-  private async findOpportunities(usdc: bigint): Promise<
-    { strategy: string; targetAddress: string; expectedReturn: string; actionId: string }[]
-  > {
+  private async findOpportunities(usdc: bigint) {
     const ops: any[] = [];
-    if (usdc > 5_000n * 10n ** 6n) {
+    const threshold = 5_000n * 10n ** 6n;
+    if (usdc >= threshold) {
       ops.push({
         strategy:      "lp-addliquidity-veil",
         targetAddress: "0x0000000000000000000000000000000000000000",
